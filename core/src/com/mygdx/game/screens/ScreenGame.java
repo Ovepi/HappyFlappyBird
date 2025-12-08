@@ -7,6 +7,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import com.mygdx.game.characters.Bird;
@@ -32,6 +33,9 @@ public class ScreenGame implements Screen {
     int gamePoints;
     boolean isGameOver;
 
+    Sound sound = Gdx.audio.newSound(Gdx.files.internal("sounds/backround.mp3"));
+    Sound wing = Gdx.audio.newSound(Gdx.files.internal("sounds/big-bird-flapping-its-wings.mp3"));
+
     public ScreenGame(MyGdxGame myGdxGame) {
         this.myGdxGame = myGdxGame;
         initTubes();
@@ -40,9 +44,12 @@ public class ScreenGame implements Screen {
         pointCounter = new PointCounter(SCR_WIDTH - pointCounterMarginRight, SCR_HEIGHT - pointCounterMarginTop);
     }
 
-
+    long id;
+    long w;
     @Override
     public void show() {
+        id = sound.play(0.5f);
+        sound.setLooping(id, true);
         gamePoints = 0;
         isGameOver = false;
         bird.setY(SCR_HEIGHT / 2);
@@ -56,12 +63,15 @@ public class ScreenGame implements Screen {
         }
 
         if (Gdx.input.justTouched()) {
+            wing.stop(w);
+            w = wing.play(1.0f);
             bird.onClick();
         }
         Gdx.input.setInputProcessor(new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
                 if (keycode == (Input.Keys.SPACE) || keycode == (Input.Keys.UP) || keycode == (Input.Keys.W)) {
+                    w = wing.play(0.6f);
                     bird.onClick();
                     return true;
                 }
@@ -77,6 +87,8 @@ public class ScreenGame implements Screen {
         for (Tube tube : tubes) {
             tube.move();
             if (tube.isHit(bird)) {
+                sound.stop(id);
+                wing.stop(w);
                 isGameOver = true;
                 System.out.println("hit");
             } else if (tube.needAddPoint(bird)) {
